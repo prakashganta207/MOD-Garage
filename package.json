@@ -25,7 +25,9 @@
     "check:types": "pnpm -r --parallel run typecheck",
     "check:test": "pnpm -r --parallel run test",
     "db:up": "docker compose up -d --wait postgres",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:setup": "pnpm db:up && pnpm --filter @modgarage/api run db:setup",
+    "db:migrate": "pnpm --filter @modgarage/api run db:migrate"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

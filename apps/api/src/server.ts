@@ -1,4 +1,5 @@
 import { buildApp } from './app.js';
+import { createDb } from './db.js';
 import { loadEnv, type Env } from './env.js';
 
 function loadEnvOrExit(): Env {
@@ -11,7 +12,9 @@ function loadEnvOrExit(): Env {
 }
 
 const env = loadEnvOrExit();
-const app = await buildApp(env);
+const db = createDb(env.DATABASE_URL);
+const app = await buildApp({ env, db });
+app.addHook('onClose', () => db.$disconnect());
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

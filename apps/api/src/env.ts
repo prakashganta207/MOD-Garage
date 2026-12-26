@@ -5,6 +5,9 @@ const EnvSchema = z.object({
   HOST: z.string().min(1).default('localhost'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   WEB_ORIGIN: z.url().default('http://localhost:3000'),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  // z.stringbool, because z.coerce.boolean would turn the text "false" into true.
+  DASHBOARD_ENABLED: z.stringbool().default(false),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

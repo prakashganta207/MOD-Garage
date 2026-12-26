@@ -6,11 +6,15 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['**/dist/', '**/.next/', '**/coverage/', '**/next-env.d.ts']),
+  globalIgnores(['**/dist/', '**/.next/', '**/coverage/', '**/next-env.d.ts', '**/generated/']),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
+    rules: {
+      // Allows leaving a field out with: const { unwanted, ...rest } = object
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
   },
   {
     files: ['apps/web/**/*.{ts,tsx}'],

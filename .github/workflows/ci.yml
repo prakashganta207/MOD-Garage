@@ -22,6 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         task: [lint, check:format, typecheck, test, build]
+    services:
+      # Only the test task uses this, but a matrix shares one job definition.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: modgarage
+          POSTGRES_PASSWORD: modgarage
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U modgarage"
+          --health-interval 2s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v7
       # Reads the pnpm version from "packageManager" in package.json.

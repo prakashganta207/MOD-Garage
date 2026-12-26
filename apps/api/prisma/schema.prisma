@@ -1,0 +1,228 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Bikes: Make → Model → Generation → Variant ----------
+
+model Make {
+  id     String  @id @default(cuid())
+  name   String
+  slug   String  @unique
+  models Model[]
+}
+
+model Model {
+  id          String       @id @default(cuid())
+  makeId      String
+  name        String
+  slug        String
+  segment     String
+  make        Make         @relation(fields: [makeId], references: [id])
+  generations Generation[]
+
+  @@unique([makeId, slug])
+}
+
+model Generation {
+  id           String    @id @default(cuid())
+  modelId      String
+  yearFrom     Int
+  /// Null means still on sale.
+  yearTo       Int?
+  platformCode String?
+  model        Model     @relation(fields: [modelId], references: [id])
+  variants     Variant[]
+
+  @@unique([modelId, yearFrom])
+}
+
+model Variant {
+  id              String      @id @default(cuid())
+  generationId    String
+  name            String
+  engineCc        Int
+  stockHp         Float
+  stockTorqueNm   Float
+  stockWeightKg   Float
+  /// Null means the garage draws the placeholder bike.
+  baseModelGlbUrl String?
+  generation      Generation  @relation(fields: [generationId], references: [id])
+  fitments        Fitment[]
+  audioClips      AudioClip[]
+  builds          Build[]
+
+  @@unique([generationId, name])
+}
+
+// ---------- Parts ----------
+
+model Category {
+  id        String  @id @default(cuid())
+  name      String
+  slug      String  @unique
+  /// Main attachment node in the bike GLB. Null for paint, which recolours the
+  /// bike and attaches nowhere. Asset3D.mountNode says where each piece goes.
+  mountNode String?
+  sortOrder Int     @default(0)
+  parts     Part[]
+}
+
+model Brand {
+  id    String @id @default(cuid())
+  name  String @unique
+  parts Part[]
+}
+
+enum PartFinish {
+  GLOSS
+  SATIN
+  MATTE
+  METALLIC
+}
+
+model Part {
+  id                  String      @id @default(cuid())
+  brandId             String
+  categoryId          String
+  sku                 String      @unique
+  name                String
+  description         String
+  /// Whole rupees.
+  priceInr            Int
+  weightKg            Float
+  claimedHpGain       Float       @default(0)
+  claimedTorqueGainNm Float       @default(0)
+  imageUrl            String?
+  colorHex            String?
+  finish              PartFinish?
+  brand               Brand       @relation(fields: [brandId], references: [id])
+  category            Category    @relation(fields: [categoryId], references: [id])
+  fitments            Fitment[]
+  assets              Asset3D[]
+  audioClips          AudioClip[]
+
+  @@index([categoryId])
+}
+
+enum FitType {
+  DIRECT
+  NEEDS_BRACKET
+  NEEDS_MOD
+}
+
+/// Which parts fit which bike. Always per variant, never per model.
+model Fitment {
+  partId    String
+  variantId String
+  fitType   FitType
+  notes     String?
+  part      Part    @relation(fields: [partId], references: [id], onDelete: Cascade)
+  variant   Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@id([partId, variantId])
+  @@index([variantId])
+}
+
+/// One piece of a part's 3D model. Mirrors and wheels have two rows, one per side.
+model Asset3D {
+  id            String  @id @default(cuid())
+  partId        String
+  /// Null means the garage draws a placeholder shape.
+  glbUrl        String?
+  mountNode     String
+  /// { position, rotation, scale } relative to the mount node. Rotation is in radians.
+  transformJson Json
+  fileSizeBytes Int?
+  part          Part    @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  @@unique([partId, mountNode])
+}
+
+enum AudioClipType {
+  IDLE
+  REV
+  PASSBY
+  RPM_LOOP
+}
+
+model AudioClip {
+  id           String        @id @default(cuid())
+  variantId    String
+  /// Null means the stock exhaust.
+  partId       String?
+  clipType     AudioClipType
+  /// Only set for RPM_LOOP clips.
+  rpm          Int?
+  url          String
+  loudnessLufs Float?
+  variant      Variant       @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  part         Part?         @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  @@index([variantId])
+}
+
+// ---------- Shops ----------
+
+model Vendor {
+  id       String  @id @default(cuid())
+  name     String
+  city     String
+  phone    String
+  whatsapp String?
+}
+
+model Installer {
+  id    String @id @default(cuid())
+  name  String
+  city  String
+  area  String
+  lat   Float
+  lng   Float
+  phone String
+  leads Lead[]
+
+  @@index([city])
+}
+
+// ---------- Builds and leads ----------
+
+model Build {
+  id          String   @id @default(cuid())
+  variantId   String
+  /// Array of Part ids.
+  partIdsJson Json
+  shareSlug   String   @unique
+  createdAt   DateTime @default(now())
+  variant     Variant  @relation(fields: [variantId], references: [id])
+  leads       Lead[]
+}
+
+enum LeadStatus {
+  NEW
+  QUOTED
+  BOOKED
+  CLOSED
+}
+
+model Lead {
+  id           String     @id @default(cuid())
+  buildId      String
+  installerId  String?
+  customerName String
+  phone        String
+  city         String
+  message      String     @default("")
+  status       LeadStatus @default(NEW)
+  createdAt    DateTime   @default(now())
+  build        Build      @relation(fields: [buildId], references: [id])
+  installer    Installer? @relation(fields: [installerId], references: [id])
+
+  @@index([createdAt])
+}

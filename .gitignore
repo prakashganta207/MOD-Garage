@@ -16,3 +16,6 @@ test-results/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# Prisma client, generated on install
+apps/api/src/generated/
