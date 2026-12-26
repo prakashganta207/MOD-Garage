@@ -1,0 +1,40 @@
+{
+  "name": "modgarage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.1",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^24.11.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "pnpm build:shared && pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "build:shared": "pnpm --filter @modgarage/shared run build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm build:shared && pnpm run check:types",
+    "test": "pnpm build:shared && pnpm run check:test",
+    "check": "pnpm build:shared && pnpm run \"/^check:/\"",
+    "check:lint": "eslint .",
+    "check:format": "prettier --check .",
+    "check:types": "pnpm -r --parallel run typecheck",
+    "check:test": "pnpm -r --parallel run test",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.5.3",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.77.0"
+  }
+}

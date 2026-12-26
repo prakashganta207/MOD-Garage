@@ -1,0 +1,29 @@
+name: modgarage
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-modgarage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-modgarage}
+      POSTGRES_DB: ${POSTGRES_DB:-modgarage}
+    ports:
+      # 127.0.0.1 keeps the database reachable from this computer only.
+      - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Not used by the app yet. Start it with: docker compose --profile redis up -d
+  redis:
+    image: redis:8-alpine
+    profiles: [redis]
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+
+volumes:
+  postgres-data:

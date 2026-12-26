@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+# One place for versions used by several packages (referenced as "catalog:").
+catalog:
+  '@types/node': ^24.19.5
+  # typescript-eslint and eslint-config-next need TypeScript below 6.1.
+  typescript: ~6.0.3
+  vitest: ^5.1.2
+  zod: ^4.6.7
+
+# Dependencies allowed (or not) to run install scripts.
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false

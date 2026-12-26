@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-garage: #14171a;
+  --color-panel: #1e2327;
+  --color-line: #343b41;
+  --color-chalk: #f1efe9;
+  --color-dust: #a9b0b5;
+  --color-signal: #ffb224;
+}
+
+body {
+  background: var(--color-garage);
+  color: var(--color-chalk);
+}
